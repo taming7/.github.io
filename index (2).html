@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Breaking Point</title>
+<meta name="description" content="Articles in chemistry, biology, mathematics and more, grounded in evidence and cited sources.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Breaking Point">
+<meta property="og:description" content="Articles in chemistry, biology, mathematics and more, grounded in evidence and cited sources.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Permanent+Marker&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: lab notebook turned journal. Wide editorial index, subject labels in a mono margin column, one accent colour. */
+:root {
+  --accent-base: #1f4fd8;
+  --paper: #e8ecef;
+  --surface: #ffffff;
+  --ink: #15191d;
+  --muted: #55606a;
+  --rule: #cdd4da;
+  --board: #fbfcfd;
+  --frame: #b7bfc6;
+  --marker-red: #d12f2a;
+  --marker-green: #1f8a4c;
+  --accent: var(--accent-base);
+  --accent-ink: #ffffff;
+  --soft: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  --ok: #1e7a4f;
+  --warn: #9a5b00;
+  --danger: #b3261e;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111715; --surface: #18201d; --ink: #eef2ef; --muted: #9fada5; --rule: #2b3631; --board: #1c2a23; --frame: #5a4a3a; --marker-red: #ff8a80; --marker-green: #7fdca6;
+    --accent: color-mix(in srgb, var(--accent-base) 58%, #ffffff); --accent-ink: #0b0f1a;
+    --soft: color-mix(in srgb, var(--accent) 16%, var(--paper));
+    --ok: #5cc99a; --warn: #e3a64a; --danger: #ff8a80; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111715; --surface: #18201d; --ink: #eef2ef; --muted: #9fada5; --rule: #2b3631; --board: #1c2a23; --frame: #5a4a3a; --marker-red: #ff8a80; --marker-green: #7fdca6;
+  --accent: color-mix(in srgb, var(--accent-base) 58%, #ffffff); --accent-ink: #0b0f1a;
+  --soft: color-mix(in srgb, var(--accent) 16%, var(--paper));
+  --ok: #5cc99a; --warn: #e3a64a; --danger: #ff8a80; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-ui); font-size: 16px; line-height: 1.55; }
+a { color: var(--accent); text-underline-offset: 3px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#app:focus { outline: none; }
+
+.top { border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; z-index: 5; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+.brand { font-family: "Permanent Marker", var(--font-display); font-size: 26px; font-weight: 400; font-style: normal; letter-spacing: 0; color: var(--ink); text-decoration: none; display: flex; align-items: baseline; gap: 10px; }
+.brand small { font-family: var(--font-mono); font-style: normal; font-weight: 400; font-size: 11px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+nav a.tab { color: var(--muted); text-decoration: none; padding: 8px 12px; border-radius: 6px; font-size: 14px; font-weight: 500; }
+nav a.tab:hover { color: var(--ink); background: var(--soft); }
+nav a.tab[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+nav a.tab.author { border: 1px dashed var(--accent); color: var(--accent); border-radius: 6px; }
+nav a.tab.author[aria-current="page"] { background: var(--soft); box-shadow: none; border-radius: 6px; }
+.cta { background: var(--accent); color: var(--accent-ink); padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 14px; margin-left: 8px; }
+.cta:hover { filter: brightness(1.08); }
+
+.hero { padding: 36px 0 44px; }
+.board { position: relative; background: var(--board); border: 10px solid var(--frame); border-radius: 8px; padding: 44px 40px 40px; box-shadow: inset 0 0 60px rgba(0,0,0,.06), 0 16px 0 -6px var(--frame); overflow: hidden; }
+.scribbles { position: absolute; inset: 0; pointer-events: none; font-family: "Caveat", cursive; font-weight: 500; font-size: 30px; line-height: 1; }
+.scribbles span { position: absolute; opacity: .38; white-space: nowrap; }
+.s1 { top: 5%; right: 4%; color: var(--marker-red); transform: rotate(-5deg); font-size: 40px; }
+.s2 { bottom: 6%; left: 3%; color: var(--marker-green); transform: rotate(-2deg); }
+.s3 { bottom: 7%; right: 5%; color: var(--accent); transform: rotate(3deg); }
+.s4 { top: 4%; left: 38%; color: var(--accent); transform: rotate(2deg); font-size: 26px; }
+.s5 { bottom: 18%; left: 45%; color: var(--marker-red); transform: rotate(-3deg); font-size: 26px; }
+.board .hero-grid { position: relative; z-index: 1; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+.hero h1 { font-family: "Permanent Marker", var(--font-display); font-weight: 400; font-size: clamp(34px, 5.4vw, 64px); line-height: 1.12; letter-spacing: 0; margin: 0 0 22px; text-wrap: balance; }
+.hero h1 em { color: var(--marker-red); font-style: normal; }
+.hero p.lede { font-family: "Caveat", cursive; font-size: 28px; line-height: 1.2; color: var(--ink); max-width: 36ch; margin: 0; }
+.marginal { border-left: 3px solid var(--marker-green); padding: 2px 0 2px 18px; background: color-mix(in srgb, var(--board) 82%, transparent); }
+.marginal .label { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.latest-title { font-family: var(--font-display); font-size: 28px; line-height: 1.15; font-weight: 600; margin: 0 0 10px; text-wrap: balance; }
+.latest-title a { color: var(--ink); text-decoration: none; }
+.latest-title a:hover { color: var(--accent); }
+.marginal p { margin: 0 0 14px; color: var(--muted); font-family: var(--font-body); font-size: 17px; }
+.link-btn { color: var(--accent); font-weight: 600; }
+
+.index-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 40px 0 16px; }
+.index-head h2 { font-family: var(--font-display); font-size: 34px; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+.search input { width: 260px; max-width: 100%; padding: 9px 12px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); border-radius: 6px; font: inherit; font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 20px; }
+.chips { gap: 10px; }
+.chip { --t: var(--muted); position: relative; width: 92px; height: 92px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 2px solid var(--t); border-radius: 6px; background: color-mix(in srgb, var(--t) 12%, var(--surface)); cursor: pointer; color: var(--ink); text-align: center; }
+.chip .num { position: absolute; top: 4px; left: 7px; font: 500 11px var(--font-mono); color: var(--t); }
+.chip .sym { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1; }
+.chip .nm { font-size: 11px; line-height: 1.15; color: var(--muted); max-width: 100%; overflow-wrap: anywhere; }
+.chip:hover { transform: translateY(-2px); }
+.chip[aria-pressed="true"] { background: var(--t); color: #fff; }
+.chip[aria-pressed="true"] .num, .chip[aria-pressed="true"] .nm { color: #fff; }
+.rows { border-top: 1px solid var(--ink); }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 90px; gap: 24px; padding: 24px 0; border-bottom: 1px solid var(--rule); text-decoration: none; color: inherit; }
+.row:hover .row-title { color: var(--accent); }
+.row-meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); line-height: 1.7; }
+.row-meta b { display: block; font-weight: 500; color: var(--ink); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; overflow-wrap: anywhere; }
+.row-title { font-family: var(--font-display); font-size: 27px; line-height: 1.15; font-weight: 600; margin: 0 0 6px; text-wrap: balance; }
+.row-dek { font-family: var(--font-body); font-size: 18px; color: var(--muted); margin: 0 0 6px; }
+.row-by { font-size: 13px; color: var(--muted); }
+.row-time { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-align: right; }
+.empty { padding: 40px 0; color: var(--muted); }
+
+.article { max-width: 720px; margin: 0 auto; padding: 36px 0 24px; }
+.back { font-size: 14px; }
+.a-meta { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 28px 0 14px; }
+.a-meta b { color: var(--accent); font-weight: 500; }
+.article h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(34px, 5.4vw, 54px); line-height: 1.06; letter-spacing: -0.02em; margin: 0 0 14px; text-wrap: balance; }
+.a-dek { font-family: var(--font-body); font-style: italic; font-size: 22px; line-height: 1.4; color: var(--muted); margin: 0 0 20px; }
+.a-by { font-size: 14px; color: var(--muted); padding: 14px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-bottom: 28px; }
+.a-by strong { color: var(--ink); font-weight: 600; }
+.abstract { background: var(--soft); border-left: 3px solid var(--accent); padding: 16px 20px; margin: 0 0 32px; border-radius: 0 6px 6px 0; }
+.abstract h2 { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 6px; color: var(--accent); }
+.abstract p { margin: 0; font-family: var(--font-body); font-size: 18px; line-height: 1.55; }
+.prose { font-family: var(--font-body); font-size: 20px; line-height: 1.68; }
+.prose p { margin: 0 0 1.1em; }
+.prose h2 { font-family: var(--font-display); font-size: 31px; line-height: 1.15; font-weight: 600; margin: 1.7em 0 .5em; letter-spacing: -0.01em; }
+.prose h3 { font-family: var(--font-display); font-size: 24px; font-weight: 600; margin: 1.5em 0 .4em; }
+.prose ul, .prose ol { margin: 0 0 1.1em; padding-left: 1.3em; }
+.prose li { margin-bottom: .35em; }
+.prose blockquote { margin: 1.4em 0; padding: 0 0 0 20px; border-left: 3px solid var(--accent); font-style: italic; color: var(--muted); }
+.prose blockquote p { margin: 0; }
+.prose code { font-family: var(--font-mono); font-size: .8em; background: var(--soft); padding: 1px 6px; border-radius: 4px; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
+.prose sub, .prose sup { font-size: .7em; line-height: 0; }
+.cite { font: 500 12px var(--font-mono); color: var(--accent); background: none; border: 0; padding: 0 1px; cursor: pointer; line-height: 0; }
+.cite:hover { text-decoration: underline; }
+.refs { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--ink); }
+.refs h2 { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 12px; }
+.refs ol { margin: 0; padding-left: 1.6em; font-size: 15px; color: var(--muted); }
+.refs li { margin-bottom: 8px; padding-left: 4px; word-break: break-word; }
+.refs li.hit { color: var(--ink); background: var(--soft); }
+.notice { margin-top: 32px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 6px; font-size: 14px; color: var(--muted); background: var(--surface); }
+.a-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule); background: var(--surface); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; text-decoration: none; color: var(--ink); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--danger); }
+
+.page { max-width: 720px; margin: 0 auto; padding: 48px 0; }
+.page h1 { font-family: var(--font-display); font-size: clamp(36px, 5vw, 52px); line-height: 1.05; margin: 0 0 24px; font-weight: 600; letter-spacing: -0.02em; }
+
+/* Author studio */
+.studio { padding: 36px 0 60px; }
+.studio h1 { font-family: var(--font-display); font-size: 40px; margin: 0 0 6px; font-weight: 600; letter-spacing: -0.01em; }
+.studio .sub { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
+.banner { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border: 1px solid var(--accent); border-radius: 10px; padding: 14px 18px; margin-bottom: 24px; }
+.banner.clean { border-color: var(--rule); background: var(--surface); }
+.banner p { margin: 0; font-size: 14px; max-width: 62ch; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 22px; margin-bottom: 24px; }
+.panel h2 { font-family: var(--font-display); font-size: 24px; margin: 0 0 14px; font-weight: 600; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.field label { font-size: 13px; font-weight: 600; }
+.field .hint { font-size: 12px; color: var(--muted); font-weight: 400; }
+.field input[type="text"], .field input[type="password"], .field input[type="url"], .field input[type="date"], .field input[type="email"], .field select, .field textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 6px; font: inherit; font-size: 15px; }
+.field input[type="color"] { width: 64px; height: 38px; padding: 2px; border: 1px solid var(--rule); background: var(--paper); border-radius: 6px; }
+.field textarea { resize: vertical; line-height: 1.5; }
+.field textarea.body { font-family: var(--font-mono); font-size: 14px; min-height: 340px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.toolbar button { border: 1px solid var(--rule); background: var(--paper); border-radius: 5px; padding: 3px 10px; font: 500 13px var(--font-mono); cursor: pointer; }
+.toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+.status { font-size: 14px; color: var(--muted); }
+.status.err { color: var(--danger); }
+.status.ok { color: var(--ok); }
+.preview { border: 1px dashed var(--rule); border-radius: 8px; padding: 20px; background: var(--paper); min-width: 0; }
+.preview .article { padding: 0; margin: 0; }
+.preview .a-meta { margin-top: 0; }
+.preview-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.list-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); align-items: center; }
+.list-item:first-child { border-top: 0; }
+.list-item .t { font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+.list-item .m { font-size: 13px; color: var(--muted); }
+.pill { font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; padding: 1px 7px; border-radius: 4px; border: 1px solid currentColor; margin-right: 6px; }
+.pill.live { color: var(--ok); }
+.pill.draft { color: var(--warn); }
+.item-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.item-actions .btn { padding: 4px 10px; font-size: 13px; }
+details.guide summary { cursor: pointer; font-weight: 600; }
+details.guide pre { background: var(--paper); border: 1px solid var(--rule); padding: 12px; border-radius: 6px; overflow-x: auto; font: 13px/1.5 var(--font-mono); }
+details.guide ol, details.guide ul { padding-left: 1.2em; }
+details.guide li { margin-bottom: 6px; }
+
+footer { border-top: 1px solid var(--rule); margin-top: 40px; padding: 28px 0 40px; color: var(--muted); font-size: 13px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 860px) {
+  .hero-grid, .editor { grid-template-columns: 1fr; gap: 28px; }
+  .row { grid-template-columns: 1fr; gap: 8px; }
+  .row-meta b { display: inline; margin-right: 10px; }
+  .row-time { text-align: left; }
+  .hero { padding-top: 24px; }
+  .board { padding: 28px 20px 28px; border-width: 7px; }
+  .scribbles { display: none; }
+}
+@media (max-width: 520px) {
+  .two { grid-template-columns: 1fr; }
+  .list-item { grid-template-columns: 1fr; }
+  .item-actions { justify-content: flex-start; }
+  .brand small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#articles"><span id="brand-name">The Breaking Point</span><small id="brand-kicker">Science &amp; STEM</small></a>
+    <nav aria-label="Main" id="nav"></nav>
+  </div>
+</header>
+<main id="app" class="wrap" tabindex="-1"></main>
+<footer>
+  <div class="wrap">
+    <span id="foot-left"></span>
+    <span id="foot-right"></span>
+  </div>
+</footer>
+
+<!-- Your content. The Author tab rewrites this block when you download the site. -->
+<script type="application/json" id="site-data">{"settings":{},"articles":[],"savedAt":0}</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var LS = "breaking-point-site-v1";
+  var AUTHOR_FLAG = "breaking-point-author";
+
+  var DEFAULTS = {
+    name: "The Breaking Point",
+    kicker: "Science & STEM",
+    author: "",
+    tagline: "Real science, clearly explained.",
+    lede: "Articles in chemistry, biology, mathematics and more, grounded in evidence and cited sources.",
+    about: "This publication explains scientific ideas through evidence. Each article takes one topic from chemistry, biology, mathematics or a related field, shows what is known, and lists the sources behind every claim so you can check them.\n\nEdit this text in the Author tab to describe your own work.",
+    subjects: "Chemistry, Biology, Mathematics, Physics, Computer Science, Engineering",
+    subscribeUrl: "",
+    accent: "#1f4fd8",
+    footer: "",
+    disclaimer: ""
+  };
+
+  var data = { settings: {}, articles: [], savedAt: 0, dirty: false };
+  var ui = { filter: "All", q: "", editing: null, storageOk: true };
+
+  /* ---------- helpers ---------- */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function cfg(k) { var v = data.settings[k]; return (v === undefined || v === null || v === "") ? DEFAULTS[k] : v; }
+  function rawCfg(k) { var v = data.settings[k]; return v == null ? "" : v; }
+  function subjects() { return String(cfg("subjects")).split(",").map(function (s) { return s.trim(); }).filter(Boolean); }
+  function fmtDate(iso) {
+    try { return new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); }
+    catch (e) { return iso || ""; }
+  }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function minutes(a) {
+    var words = ((a.body || "") + " " + (a.abstract || "")).trim().split(/\s+/).length;
+    return Math.max(1, Math.round(words / 220));
+  }
+  function slugify(t) {
+    var s = String(t || "article").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 55) || "article";
+    return s + "-" + Math.random().toString(36).slice(2, 6);
+  }
+  function linkify(s) {
+    return esc(s).replace(/(https:\/\/[^\s<]+[^\s<.,;)])/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+  }
+  function isHex(s) { return /^#[0-9a-fA-F]{6}$/.test(s); }
+
+  /* Small Markdown subset: ## ### - 1. > --- **bold** *italic* `code` ~sub~ ^sup^ [text](https://url) [1] */
+  function inline(s) {
+    s = esc(s);
+    s = s.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+    s = s.replace(/~([^~\s][^~]*)~/g, "<sub>$1</sub>");
+    s = s.replace(/\^([^^\s][^^]*)\^/g, "<sup>$1</sup>");
+    s = s.replace(/\[(\d{1,3})\](?!\()/g, '<sup><button type="button" class="cite" data-ref="$1" aria-label="Go to reference $1">$1</button></sup>');
+    return s;
+  }
+  function md(src) {
+    var lines = String(src || "").replace(/\r/g, "").split("\n");
+    var out = [], i = 0, para = [];
+    function flush() { if (para.length) { out.push("<p>" + inline(para.join(" ")) + "</p>"); para = []; } }
+    while (i < lines.length) {
+      var l = lines[i], m;
+      if (!l.trim()) { flush(); i++; continue; }
+      if ((m = l.match(/^(#{2,3})\s+(.*)$/))) { flush(); out.push("<h" + m[1].length + ">" + inline(m[2]) + "</h" + m[1].length + ">"); i++; continue; }
+      if (/^---+\s*$/.test(l)) { flush(); out.push("<hr>"); i++; continue; }
+      if (/^>\s?/.test(l)) {
+        flush(); var q = [];
+        while (i < lines.length && /^>\s?/.test(lines[i])) { q.push(lines[i].replace(/^>\s?/, "")); i++; }
+        out.push("<blockquote><p>" + inline(q.join(" ")) + "</p></blockquote>"); continue;
+      }
+      if (/^[-*]\s+/.test(l)) {
+        flush(); var u = [];
+        while (i < lines.length && /^[-*]\s+/.test(lines[i])) { u.push("<li>" + inline(lines[i].replace(/^[-*]\s+/, "")) + "</li>"); i++; }
+        out.push("<ul>" + u.join("") + "</ul>"); continue;
+      }
+      if (/^\d+\.\s+/.test(l)) {
+        flush(); var o = [];
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i])) { o.push("<li>" + inline(lines[i].replace(/^\d+\.\s+/, "")) + "</li>"); i++; }
+        out.push("<ol>" + o.join("") + "</ol>"); continue;
+      }
+      para.push(l.trim()); i++;
+    }
+    flush();
+    return out.join("\n");
+  }
+
+  /* ---------- data ---------- */
+  function loadData() {
+    var emb = { settings: {}, articles: [], savedAt: 0 };
+    try { emb = JSON.parse($("#site-data").textContent); } catch (e) {}
+    emb.dirty = false;
+    try {
+      var l = JSON.parse(localStorage.getItem(LS) || "null");
+      if (l && l.savedAt > (emb.savedAt || 0)) return l;
+    } catch (e) { ui.storageOk = false; }
+    return emb;
+  }
+  function saveLocal(bump) {
+    if (bump !== false) data.savedAt = Date.now();
+    try { localStorage.setItem(LS, JSON.stringify(data)); ui.storageOk = true; }
+    catch (e) { ui.storageOk = false; }
+  }
+  function touch() { data.dirty = true; saveLocal(); }
+  function published() {
+    return data.articles.filter(function (a) { return a.status !== "draft" && a.title; })
+      .sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+  }
+  function findArticle(id) {
+    var l = published();
+    for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
+    return null;
+  }
+  function isAuthor() { try { return localStorage.getItem(AUTHOR_FLAG) === "1"; } catch (e) { return false; } }
+
+  /* ---------- routing ---------- */
+  function route() {
+    var h = (location.hash || "").replace(/^#/, "");
+    if (h.indexOf("read-") === 0) return { v: "read", id: h.slice(5) };
+    if (h === "about" || h === "author") return { v: h };
+    return { v: "home" };
+  }
+
+  function applyTheme() {
+    var c = cfg("accent");
+    document.documentElement.style.setProperty("--accent-base", isHex(c) ? c : DEFAULTS.accent);
+  }
+
+  function renderChrome() {
+    var r = route();
+    applyTheme();
+    $("#brand-name").textContent = cfg("name");
+    $("#brand-kicker").textContent = cfg("kicker");
+    document.title = cfg("name");
+    var tabs = [["articles", "Articles", r.v === "home" || r.v === "read"], ["about", "About", r.v === "about"]];
+    var html = tabs.map(function (t) {
+      return '<a class="tab" href="#' + t[0] + '"' + (t[2] ? ' aria-current="page"' : "") + ">" + t[1] + "</a>";
+    }).join("");
+    if (isAuthor() || (r.v === "author" && isUnlocked())) html += '<a class="tab author" href="#author"' + (r.v === "author" ? ' aria-current="page"' : "") + ">Author</a>";
+    var sub = String(cfg("subscribeUrl") || "");
+    if (/^https:\/\//.test(sub)) html += '<a class="cta" href="' + esc(sub) + '" target="_blank" rel="noopener noreferrer">Subscribe</a>';
+    $("#nav").innerHTML = html;
+    $("#foot-left").textContent = cfg("footer") || ("© " + new Date().getFullYear() + " " + cfg("name"));
+    $("#foot-right").innerHTML = (cfg("disclaimer") ? esc(cfg("disclaimer")) + " \u00b7 " : "") + '<a href="#author">Author login</a>';
+  }
+
+  /* ---------- public views ---------- */
+  function rowHtml(a) {
+    return '<a class="row" href="#read-' + esc(a.id) + '">' +
+      '<div class="row-meta"><b>' + esc(a.subject || "") + "</b>" + esc(fmtDate(a.date)) + "</div>" +
+      '<div><h3 class="row-title">' + esc(a.title) + "</h3>" +
+      '<p class="row-dek">' + esc(a.dek || "") + "</p>" +
+      '<div class="row-by">' + esc(a.author || "") + "</div></div>" +
+      '<div class="row-time">' + minutes(a) + " min read</div></a>";
+  }
+
+  function heroTitle(t) {
+    t = String(t || "");
+    var i = t.lastIndexOf(", ");
+    if (i > 0) return esc(t.slice(0, i + 1)) + " <em>" + esc(t.slice(i + 2)) + "</em>";
+    return esc(t);
+  }
+
+  function renderHome() {
+    var list = published();
+    var lead = list[0];
+    var rest = list.filter(function (a) {
+      if (ui.filter !== "All" && a.subject !== ui.filter) return false;
+      if (ui.q) {
+        var hay = ((a.title || "") + " " + (a.dek || "") + " " + (a.abstract || "") + " " + (a.author || "")).toLowerCase();
+        if (hay.indexOf(ui.q.toLowerCase()) < 0) return false;
+      }
+      return true;
+    });
+    var used = {}; list.forEach(function (a) { if (a.subject) used[a.subject] = 1; });
+    var chipNames = subjects().filter(function (s) { return used[s]; });
+    Object.keys(used).forEach(function (s) { if (chipNames.indexOf(s) < 0) chipNames.push(s); });
+    var tint = ["#d12f2a", "#1f8a4c", "#1f4fd8", "#b8860b", "#7a3fb5", "#0f8b8d"];
+    function sym(n) { var l = String(n).replace(/[^A-Za-z]/g, ""); return (l.charAt(0).toUpperCase() + l.charAt(1).toLowerCase()) || "?"; }
+    var chips = '<button type="button" class="chip" data-f="All" aria-pressed="' + (ui.filter === "All") + '"><span class="sym">\u03a3</span><span class="nm">All</span></button>' +
+      chipNames.map(function (k, i) {
+        return '<button type="button" class="chip" style="--t:' + tint[i % tint.length] + '" data-f="' + esc(k) + '" aria-pressed="' + (ui.filter === k) + '"><span class="num">' + (i + 1) + '</span><span class="sym">' + esc(sym(k)) + '</span><span class="nm">' + esc(k) + "</span></button>";
+      }).join("");
+    var aside = lead
+      ? '<aside class="marginal"><p class="label">Latest article</p><h2 class="latest-title"><a href="#read-' + esc(lead.id) + '">' + esc(lead.title) + "</a></h2>" +
+        "<p>" + esc(lead.abstract || lead.dek || "") + '</p><a class="link-btn" href="#read-' + esc(lead.id) + '">Read the article</a></aside>'
+      : '<aside class="marginal"><p class="label">Coming soon</p><p>' + (isAuthor() ? 'No articles yet. Open the <a href="#author">Author tab</a> to write the first one.' : "The first articles are on the way.") + "</p></aside>";
+    var scribbles = '<div class="scribbles" aria-hidden="true"><span class="s1">E = mc\u00b2</span><span class="s2">6CO\u2082 + 6H\u2082O \u2192 C\u2086H\u2081\u2082O\u2086 + 6O\u2082</span><span class="s3">\u222b x\u00b2 dx = x\u00b3/3 + C</span><span class="s4">\u0394G = \u0394H \u2212 T\u0394S</span><span class="s5">e^(i\u03c0) + 1 = 0</span></div>';
+    var hero = '<section class="hero"><div class="board">' + scribbles + '<div class="hero-grid"><div>' +
+      '<p class="eyebrow">' + esc(cfg("kicker")) + "</p><h1>" + heroTitle(cfg("tagline")) + "</h1>" +
+      '<p class="lede">' + esc(cfg("lede")) + "</p></div>" + aside + "</div></div></section>";
+    var idx = "";
+    if (list.length) {
+      idx = '<section aria-labelledby="idx-h"><div class="index-head"><h2 id="idx-h">All articles</h2>' +
+        '<div class="search"><label class="sr" for="q">Search articles</label><input id="q" type="search" placeholder="Search articles" value="' + esc(ui.q) + '"></div></div>' +
+        '<div class="chips" role="group" aria-label="Filter by subject">' + chips + "</div>" +
+        '<div class="rows">' + (rest.length ? rest.map(rowHtml).join("") : '<p class="empty">No articles match. Try another subject or search term.</p>') + "</div></section>";
+    }
+    $("#app").innerHTML = hero + idx;
+    $("#app").querySelectorAll(".chip").forEach(function (b) {
+      b.addEventListener("click", function () { ui.filter = b.getAttribute("data-f"); renderHome(); });
+    });
+    var q = $("#q");
+    if (q) q.addEventListener("input", function () {
+      ui.q = q.value; var pos = q.selectionStart;
+      renderHome(); var n = $("#q"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {}
+    });
+  }
+
+  function articleHtml(a) {
+    var refs = (a.refs || []).filter(Boolean);
+    return '<article class="article">' +
+      '<div class="a-meta"><b>' + esc(a.subject || "") + "</b> · " + esc(fmtDate(a.date)) + " · " + minutes(a) + " min read</div>" +
+      "<h1>" + esc(a.title || "Untitled") + "</h1>" +
+      (a.dek ? '<p class="a-dek">' + esc(a.dek) + "</p>" : "") +
+      ((a.author || cfg("author")) ? '<div class="a-by">By <strong>' + esc(a.author || cfg("author")) + "</strong></div>" : "") +
+      (a.abstract ? '<div class="abstract"><h2>Abstract</h2><p>' + esc(a.abstract) + "</p></div>" : "") +
+      '<div class="prose">' + md(a.body) + "</div>" +
+      (refs.length ? '<section class="refs" aria-labelledby="refs-h"><h2 id="refs-h">References</h2><ol>' +
+        refs.map(function (r, i) { return '<li id="ref-' + (i + 1) + '">' + linkify(r) + "</li>"; }).join("") + "</ol></section>" : "") +
+      "</article>";
+  }
+
+  function renderRead(id) {
+    var a = findArticle(id);
+    if (!a) {
+      $("#app").innerHTML = '<div class="page"><p class="back"><a href="#articles">← All articles</a></p><h1>Article not found</h1><p>It may have been moved or removed. <a href="#articles">Browse all articles</a>.</p></div>';
+      return;
+    }
+    document.title = a.title + " | " + cfg("name");
+    var list = published(), i = list.indexOf(a);
+    var newer = list[i - 1], older = list[i + 1];
+    $("#app").innerHTML = '<div class="article" style="padding-bottom:0"><p class="back"><a href="#articles">← All articles</a></p></div>' + articleHtml(a) +
+      '<div class="article" style="padding-top:0"><div class="a-foot">' +
+      '<button type="button" class="btn" id="copy-link">Copy link</button>' +
+      '<span style="display:flex;gap:10px;flex-wrap:wrap">' +
+      (newer ? '<a class="btn" href="#read-' + esc(newer.id) + '">← Newer</a>' : "") +
+      (older ? '<a class="btn" href="#read-' + esc(older.id) + '">Older →</a>' : "") + "</span></div></div>";
+    var cb = $("#copy-link");
+    cb.addEventListener("click", function () {
+      var url = location.href;
+      try { navigator.clipboard.writeText(url).then(function () { cb.textContent = "Link copied"; }, function () { cb.textContent = url; }); }
+      catch (e) { cb.textContent = url; }
+    });
+  }
+
+  function renderAbout() {
+    var paras = String(cfg("about")).split(/\n{2,}/).map(function (p) { return "<p>" + esc(p.trim()) + "</p>"; }).join("");
+    $("#app").innerHTML = '<div class="page"><p class="eyebrow">About</p><h1>' + esc(cfg("name")) + '</h1><div class="prose">' + paras + "</div></div>";
+  }
+
+  /* ---------- Author studio ---------- */
+  function toolbarHtml() {
+    return '<div class="toolbar" role="toolbar" aria-label="Formatting">' +
+      '<button type="button" data-ins="h2">H2</button><button type="button" data-ins="h3">H3</button>' +
+      '<button type="button" data-ins="bold">Bold</button><button type="button" data-ins="italic">Italic</button>' +
+      '<button type="button" data-ins="sub">x₂</button><button type="button" data-ins="sup">x²</button>' +
+      '<button type="button" data-ins="list">List</button><button type="button" data-ins="quote">Quote</button>' +
+      '<button type="button" data-ins="link">Link</button><button type="button" data-ins="cite">[1]</button></div>';
+  }
+
+  var unlockedMem = false;
+  function isUnlocked() { try { if (sessionStorage.getItem("bp-unlocked") === "1") return true; } catch (e) {} return unlockedMem; }
+  function setUnlocked(v) { unlockedMem = v; try { if (v) sessionStorage.setItem("bp-unlocked", "1"); else sessionStorage.removeItem("bp-unlocked"); } catch (e) {} }
+  function cyrb53(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  }
+  async function hashPw(pw) {
+    var s = "breaking-point:" + pw;
+    if (window.crypto && crypto.subtle) {
+      try {
+        var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+        return "s256:" + Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      } catch (e) {}
+    }
+    return "c53:" + cyrb53(s);
+  }
+
+  function renderGate() {
+    renderChrome();
+    var has = !!data.settings.pwHash;
+    $("#app").innerHTML = '<div class="page" style="max-width:460px"><p class="eyebrow">Author area</p><h1>Author login</h1>' +
+      '<p style="color:var(--muted)">' + (has ? "This area is only for the author of this site." : "Create a password to protect your author area. Write it down: there is no reset by email.") + "</p>" +
+      '<form id="gate" class="panel"><div class="field"><label for="g-pw">' + (has ? "Password" : "New password (at least 8 characters)") + '</label>' +
+      '<input id="g-pw" type="password" autocomplete="' + (has ? "current-password" : "new-password") + '"></div>' +
+      (has ? "" : '<div class="field"><label for="g-pw2">Repeat password</label><input id="g-pw2" type="password" autocomplete="new-password"></div>') +
+      '<div class="actions"><button type="submit" class="btn primary">' + (has ? "Unlock" : "Create password") + '</button><span class="status" id="g-status" role="status"></span></div></form></div>';
+    $("#gate").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var st = $("#g-status"), pw = $("#g-pw").value;
+      function bad(m) { st.textContent = m; st.className = "status err"; }
+      if (has) {
+        if ((await hashPw(pw)) === data.settings.pwHash) { setUnlocked(true); renderAuthor(); } else bad("Wrong password.");
+      } else {
+        if (pw.length < 8) return bad("Use at least 8 characters.");
+        if (pw !== $("#g-pw2").value) return bad("The two passwords do not match.");
+        data.settings.pwHash = await hashPw(pw); touch(); setUnlocked(true); renderAuthor();
+      }
+    });
+  }
+
+  function renderAuthor() {
+    if (!isUnlocked()) { renderGate(); return; }
+    try { localStorage.setItem(AUTHOR_FLAG, "1"); } catch (e) {}
+    renderChrome();
+    var subjOpts = subjects().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + "</option>"; }).join("");
+    $("#app").innerHTML =
+      '<div class="studio"><h1>Author studio</h1>' +
+      '<p class="sub">Write, preview and edit here. Only you can open this area, with your password. Nothing goes on the public web until you download the site file and upload it to your host.</p>' +
+      '<p><button type="button" class="btn" id="b-lock">Lock author area</button></p>' +
+      '<div id="banner"></div>' +
+      '<div class="panel"><h2 id="ed-title">New article</h2><div class="editor"><div>' +
+      '<div class="field"><label for="f-title">Title</label><input id="f-title" type="text" maxlength="160" autocomplete="off"></div>' +
+      '<div class="field"><label for="f-dek">Subtitle <span class="hint">One sentence under the title</span></label><input id="f-dek" type="text" maxlength="240" autocomplete="off"></div>' +
+      '<div class="two"><div class="field"><label for="f-subject">Subject</label><select id="f-subject">' + subjOpts + "</select></div>" +
+      '<div class="field"><label for="f-date">Date</label><input id="f-date" type="date"></div></div>' +
+      '<div class="field"><label for="f-author">Byline <span class="hint">Your name as readers should see it</span></label><input id="f-author" type="text" maxlength="100" autocomplete="name"></div>' +
+      '<div class="field"><label for="f-abstract">Abstract <span class="hint">Two or three sentences: question, method, finding</span></label><textarea id="f-abstract" rows="3" maxlength="800"></textarea></div>' +
+      '<div class="field"><label for="f-body">Article</label>' + toolbarHtml() + '<textarea id="f-body" class="body" spellcheck="true"></textarea></div>' +
+      '<div class="field"><label for="f-refs">References <span class="hint">One per line, in the order of your [1] [2] citations</span></label><textarea id="f-refs" rows="5"></textarea></div>' +
+      '<div class="actions"><button type="button" class="btn primary" id="b-publish">Publish</button>' +
+      '<button type="button" class="btn" id="b-draft">Save draft</button>' +
+      '<button type="button" class="btn" id="b-new">New article</button>' +
+      '<span class="status" id="status" role="status"></span></div></div>' +
+      '<div><p class="preview-label">Live preview</p><div class="preview" id="preview"></div></div></div></div>' +
+
+      '<div class="panel"><h2>Your articles</h2><div id="mine"></div></div>' +
+
+      '<div class="panel"><details class="guide"><summary>Formatting guide</summary>' +
+      "<p>Write plain text. These shortcuts work:</p>" +
+      "<pre>## Section heading\n### Smaller heading\n**bold**  *italic*  `code`\nH~2~O for subscript, x^2^ for superscript\n- bullet item\n1. numbered item\n&gt; a quotation\n[link text](https://example.org)\nPut [1] after a claim to cite reference 1</pre></details></div>" +
+
+      '<div class="panel"><h2>Site settings</h2>' +
+      '<div class="two"><div class="field"><label for="s-name">Site name</label><input id="s-name" type="text" maxlength="60"></div>' +
+      '<div class="field"><label for="s-kicker">Small text next to the name</label><input id="s-kicker" type="text" maxlength="60"></div></div>' +
+      '<div class="two"><div class="field"><label for="s-author">Your name <span class="hint">Default byline</span></label><input id="s-author" type="text" maxlength="100"></div>' +
+      '<div class="field"><label for="s-accent">Accent colour</label><input id="s-accent" type="color"></div></div>' +
+      '<div class="field"><label for="s-tag">Homepage headline <span class="hint">A comma before the last part highlights it in colour</span></label><input id="s-tag" type="text" maxlength="140"></div>' +
+      '<div class="field"><label for="s-lede">Homepage description</label><textarea id="s-lede" rows="2" maxlength="300"></textarea></div>' +
+      '<div class="field"><label for="s-subjects">Subjects <span class="hint">Separated by commas. They appear as filters and in the Subject menu.</span></label><input id="s-subjects" type="text"></div>' +
+      '<div class="field"><label for="s-about">About page <span class="hint">Separate paragraphs with a blank line</span></label><textarea id="s-about" rows="7"></textarea></div>' +
+      '<div class="field"><label for="s-sub">Subscribe link <span class="hint">Your Substack, Buttondown or Mailchimp page (https://). The Subscribe button appears when this is filled.</span></label><input id="s-sub" type="url" placeholder="https://"></div>' +
+      '<div class="two"><div class="field"><label for="s-footer">Footer text <span class="hint">Leave empty for a copyright line</span></label><input id="s-footer" type="text" maxlength="160"></div>' +
+      '<div class="field"><label for="s-disc">Footer note <span class="hint">Optional, for example a disclaimer</span></label><input id="s-disc" type="text" maxlength="200"></div></div>' +
+      '<div class="field"><label for="s-pw">Change author password <span class="hint">Leave empty to keep the current one. If you ever forget it, open the site file in a text editor and delete the value of "pwHash" inside the site-data block.</span></label><input id="s-pw" type="password" autocomplete="new-password"></div>' +
+      '<div class="actions"><button type="button" class="btn primary" id="b-settings">Save settings</button><span class="status" id="s-status" role="status"></span></div></div>' +
+
+      '<div class="panel"><details class="guide"><summary>How to put the site on the web</summary>' +
+      "<ol><li>Click <b>Download site</b> above. You get one file named <code>index.html</code>.</li>" +
+      "<li>Upload it to a free static host: <b>Netlify</b> (drag the file or folder onto Netlify Drop), <b>Cloudflare Pages</b> or <b>GitHub Pages</b>. You get a public address within a minute.</li>" +
+      "<li>For an address like <code>yourname.com</code>, buy a domain from a registrar and point it to your host. The host explains how in its Domains settings.</li>" +
+      "<li>To publish a new article, write it here, click Download site again and upload the new file over the old one.</li></ol>" +
+      "<p>Your drafts are never written into the downloaded file. They stay in this browser.</p></details></div></div>";
+
+    fillSettings();
+    loadForm({}, "new");
+    refreshMine();
+    refreshBanner();
+    wireEditor();
+  }
+
+  function fillSettings() {
+    function set(id, v) { var e = $(id); if (e) e.value = v == null ? "" : v; }
+    set("#s-name", cfg("name")); set("#s-kicker", cfg("kicker"));
+    set("#s-author", rawCfg("author")); set("#s-accent", isHex(cfg("accent")) ? cfg("accent") : DEFAULTS.accent);
+    set("#s-tag", cfg("tagline")); set("#s-lede", cfg("lede")); set("#s-subjects", cfg("subjects")); set("#s-about", cfg("about"));
+    set("#s-sub", rawCfg("subscribeUrl")); set("#s-footer", rawCfg("footer")); set("#s-disc", rawCfg("disclaimer"));
+  }
+
+  function refreshBanner() {
+    var b = $("#banner"); if (!b) return;
+    var n = data.articles.filter(function (a) { return a.status !== "draft"; }).length;
+    var msg = data.dirty
+      ? "You have changes that are not on the web yet. Download the site and upload it to your host."
+      : "Everything here matches the last file you downloaded.";
+    if (!ui.storageOk) msg += " Your browser is blocking storage, so download the site before closing this tab.";
+    b.innerHTML = '<div class="banner' + (data.dirty ? "" : " clean") + '"><p>' + esc(msg) + " " + n + " published article" + (n === 1 ? "" : "s") + ".</p>" +
+      '<span class="actions" style="margin:0"><button type="button" class="btn primary" id="b-dl">Download site</button><button type="button" class="btn" id="b-copy">Copy site code</button></span></div>' +
+      '<p class="status" id="dl-status" role="status" style="margin:-12px 0 16px"></p>';
+    $("#b-dl").addEventListener("click", function () { exportSite("download"); });
+    $("#b-copy").addEventListener("click", function () { exportSite("copy"); });
+  }
+
+  function readForm() {
+    var refs = $("#f-refs").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+    return {
+      title: $("#f-title").value.trim(), dek: $("#f-dek").value.trim(), subject: $("#f-subject").value,
+      date: $("#f-date").value || today(), author: $("#f-author").value.trim(),
+      abstract: $("#f-abstract").value.trim(), body: $("#f-body").value, refs: refs
+    };
+  }
+  function loadForm(a, source) {
+    ui.editing = { id: a.id || null, source: source };
+    $("#ed-title").textContent = a.id ? "Editing: " + (a.title || "Untitled") : "New article";
+    $("#f-title").value = a.title || ""; $("#f-dek").value = a.dek || "";
+    var sel = $("#f-subject");
+    if (a.subject && !Array.prototype.some.call(sel.options, function (o) { return o.value === a.subject; })) {
+      var op = document.createElement("option"); op.value = a.subject; op.textContent = a.subject; sel.appendChild(op);
+    }
+    sel.value = a.subject || (sel.options[0] ? sel.options[0].value : "");
+    $("#f-date").value = a.date || today();
+    $("#f-author").value = a.author || rawCfg("author") || "";
+    $("#f-abstract").value = a.abstract || ""; $("#f-body").value = a.body || "";
+    $("#f-refs").value = (a.refs || []).join("\n");
+    $("#b-publish").textContent = source === "published" ? "Update article" : "Publish";
+    $("#b-draft").style.display = source === "published" ? "none" : "";
+    updatePreview(); setStatus("");
+  }
+  function setStatus(msg, kind) { var s = $("#status"); if (s) { s.textContent = msg; s.className = "status" + (kind ? " " + kind : ""); } }
+
+  function updatePreview() {
+    var p = $("#preview"); if (!p) return;
+    var a = readForm();
+    if (!a.title && !a.body) { p.innerHTML = '<p style="color:var(--muted);margin:0">Your article appears here as you type.</p>'; return; }
+    p.innerHTML = articleHtml(a);
+  }
+
+  function save(kind) {
+    var a = readForm();
+    if (!a.title) { setStatus("Add a title first.", "err"); return; }
+    if (kind === "publish" && !a.body.trim()) { setStatus("Add the article text before publishing.", "err"); return; }
+    var id = ui.editing && ui.editing.id ? ui.editing.id : slugify(a.title);
+    a.id = id; a.status = kind === "publish" ? "published" : "draft"; a.updatedAt = new Date().toISOString();
+    var idx = -1; data.articles.forEach(function (x, i) { if (x.id === id) idx = i; });
+    if (idx >= 0) data.articles[idx] = a; else data.articles.push(a);
+    touch();
+    ui.editing = { id: id, source: kind === "publish" ? "published" : "draft" };
+    $("#ed-title").textContent = "Editing: " + a.title;
+    $("#b-publish").textContent = kind === "publish" ? "Update article" : "Publish";
+    $("#b-draft").style.display = kind === "publish" ? "none" : "";
+    setStatus(kind === "publish" ? "Published in your site. Download the site to put it on the web." : "Draft saved in this browser.", "ok");
+    refreshMine(); refreshBanner();
+  }
+
+  function refreshMine() {
+    var box = $("#mine"); if (!box) return;
+    var items = data.articles.slice().sort(function (a, b) { return String(b.updatedAt || b.date || "").localeCompare(String(a.updatedAt || a.date || "")); });
+    box._items = items;
+    if (!items.length) { box.innerHTML = '<p style="color:var(--muted);margin:0">Nothing yet. Your drafts and published articles will be listed here.</p>'; return; }
+    box.innerHTML = items.map(function (a, i) {
+      var live = a.status !== "draft";
+      return '<div class="list-item"><div><div class="t">' + esc(a.title || "Untitled") + '</div><div class="m"><span class="pill ' + (live ? "live" : "draft") + '">' + (live ? "Published" : "Draft") + "</span>" + esc(a.subject || "") + " · " + esc(fmtDate(a.date)) + "</div></div>" +
+        '<div class="item-actions"><button type="button" class="btn" data-act="edit" data-i="' + i + '">Edit</button>' +
+        (live ? '<a class="btn" href="#read-' + esc(a.id) + '">View</a><button type="button" class="btn" data-act="unpub" data-i="' + i + '">Unpublish</button>' : "") +
+        '<button type="button" class="btn danger" data-act="del" data-i="' + i + '">Delete</button></div></div>';
+    }).join("");
+  }
+
+  var pendingDelete = null;
+  function mineAction(act, a) {
+    if (act === "edit") { loadForm(a, a.status === "draft" ? "draft" : "published"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (act === "unpub") { a.status = "draft"; touch(); setStatus("Moved back to drafts.", "ok"); }
+    if (act === "del") {
+      if (pendingDelete !== a.id) { pendingDelete = a.id; setStatus("Click Delete again to remove “" + (a.title || "Untitled") + "” for good.", "err"); return; }
+      pendingDelete = null;
+      data.articles = data.articles.filter(function (x) { return x.id !== a.id; });
+      touch();
+      if (ui.editing && ui.editing.id === a.id) loadForm({}, "new");
+      setStatus("Deleted.", "ok");
+    }
+    refreshMine(); refreshBanner();
+  }
+
+  function wireEditor() {
+    ["#f-title", "#f-dek", "#f-subject", "#f-date", "#f-author", "#f-abstract", "#f-body", "#f-refs"].forEach(function (s) {
+      $(s).addEventListener("input", updatePreview);
+    });
+    $("#b-publish").addEventListener("click", function () { save("publish"); });
+    $("#b-draft").addEventListener("click", function () { save("draft"); });
+    $("#b-new").addEventListener("click", function () { loadForm({}, "new"); });
+    document.querySelectorAll(".toolbar button").forEach(function (b) {
+      b.addEventListener("click", function () { insert(b.getAttribute("data-ins")); });
+    });
+    $("#mine").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-act]"); if (!b) return;
+      var a = $("#mine")._items[+b.getAttribute("data-i")]; if (a) mineAction(b.getAttribute("data-act"), a);
+    });
+    $("#b-lock").addEventListener("click", function () { setUnlocked(false); try { localStorage.removeItem(AUTHOR_FLAG); } catch (e) {} location.hash = "#articles"; render(); });
+    $("#b-settings").addEventListener("click", async function () {
+      var st = $("#s-status"), keepHash = data.settings.pwHash, newPw = $("#s-pw").value;
+      if (newPw && newPw.length < 8) { st.textContent = "The new password needs at least 8 characters."; st.className = "status err"; return; }
+      var sub = $("#s-sub").value.trim();
+      if (sub && !/^https:\/\//.test(sub)) { st.textContent = "The subscribe link must start with https://"; st.className = "status err"; return; }
+      data.settings = {
+        name: $("#s-name").value.trim(), kicker: $("#s-kicker").value.trim(), author: $("#s-author").value.trim(),
+        accent: $("#s-accent").value, tagline: $("#s-tag").value.trim(), lede: $("#s-lede").value.trim(),
+        subjects: $("#s-subjects").value.trim(), about: $("#s-about").value.trim(), subscribeUrl: sub,
+        footer: $("#s-footer").value.trim(), disclaimer: $("#s-disc").value.trim(), pwHash: keepHash
+      };
+      if (newPw) { data.settings.pwHash = await hashPw(newPw); $("#s-pw").value = ""; }
+      touch(); renderChrome(); refreshBanner();
+      var sel = $("#f-subject"), cur = sel.value;
+      sel.innerHTML = subjects().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + "</option>"; }).join("");
+      sel.value = cur;
+      st.textContent = "Settings saved."; st.className = "status ok";
+    });
+  }
+
+  function insert(kind) {
+    var t = $("#f-body"), s = t.selectionStart, e = t.selectionEnd, v = t.value, sel = v.slice(s, e);
+    var map = {
+      h2: ["\n\n## ", sel || "Heading", "\n\n"], h3: ["\n\n### ", sel || "Heading", "\n\n"],
+      bold: ["**", sel || "bold text", "**"], italic: ["*", sel || "italic text", "*"],
+      sub: ["~", sel || "2", "~"], sup: ["^", sel || "2", "^"],
+      list: ["\n\n- ", sel || "First point", "\n- Second point\n\n"], quote: ["\n\n> ", sel || "Quotation", "\n\n"],
+      link: ["[", sel || "link text", "](https://)"], cite: ["", sel, "[1]"]
+    }[kind];
+    t.value = v.slice(0, s) + map[0] + map[1] + map[2] + v.slice(e);
+    var p = s + map[0].length + map[1].length + (kind === "cite" ? map[2].length : 0);
+    t.focus(); t.setSelectionRange(p, p); updatePreview();
+  }
+
+  /* ---------- export: the page rewrites itself with your content ---------- */
+  function buildSiteHtml() {
+    var out = {
+      settings: data.settings,
+      articles: data.articles.filter(function (a) { return a.status !== "draft"; }),
+      savedAt: Date.now()
+    };
+    var clone = document.documentElement.cloneNode(true);
+    clone.removeAttribute("style"); clone.removeAttribute("data-theme");
+    var nm = cfg("name"), ld = cfg("lede");
+    clone.querySelector("title").textContent = nm;
+    var setMeta = function (sel, v) { var m = clone.querySelector(sel); if (m) m.setAttribute("content", v); };
+    setMeta('meta[name="description"]', ld); setMeta('meta[property="og:title"]', nm); setMeta('meta[property="og:description"]', ld);
+    clone.querySelector("#app").innerHTML = "";
+    clone.querySelector("#nav").innerHTML = "";
+    clone.querySelector("#foot-left").textContent = ""; clone.querySelector("#foot-right").textContent = "";
+    clone.querySelector("#brand-name").textContent = nm; clone.querySelector("#brand-kicker").textContent = cfg("kicker");
+    clone.querySelector("#site-data").textContent = JSON.stringify(out).replace(/</g, "\\u003c");
+    return { html: "<!DOCTYPE html>\n" + clone.outerHTML, stamp: out.savedAt };
+  }
+
+  function exportSite(mode) {
+    var st = $("#dl-status");
+    var r = buildSiteHtml();
+    data.savedAt = r.stamp + 1; data.dirty = false; saveLocal(false);
+    if (mode === "copy") {
+      try {
+        navigator.clipboard.writeText(r.html).then(function () { st.textContent = "Site code copied. Paste it into a file named index.html."; st.className = "status ok"; },
+          function () { st.textContent = "Your browser blocked copying. Use Download site instead."; st.className = "status err"; });
+      } catch (e) { st.textContent = "Your browser blocked copying. Use Download site instead."; st.className = "status err"; }
+    } else {
+      try {
+        var blob = new Blob([r.html], { type: "text/html" });
+        var url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = "index.html"; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        st.textContent = "Downloaded index.html. Upload it to your host to publish."; st.className = "status ok";
+      } catch (e) { st.textContent = "The download was blocked. Use Copy site code instead."; st.className = "status err"; }
+    }
+    refreshBanner();
+    var s2 = $("#dl-status"); if (s2) { s2.textContent = st.textContent; s2.className = st.className; }
+  }
+
+  /* ---------- render + events ---------- */
+  function render() {
+    renderChrome();
+    var r = route();
+    if (r.v === "read") renderRead(r.id);
+    else if (r.v === "about") renderAbout();
+    else if (r.v === "author") renderAuthor();
+    else renderHome();
+  }
+
+  document.addEventListener("click", function (e) {
+    var c = e.target.closest && e.target.closest(".cite");
+    if (!c) return;
+    var li = document.getElementById("ref-" + c.getAttribute("data-ref"));
+    if (!li) return;
+    document.querySelectorAll(".refs li.hit").forEach(function (x) { x.classList.remove("hit"); });
+    li.classList.add("hit"); li.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  window.addEventListener("hashchange", function () {
+    render(); window.scrollTo(0, 0);
+    var app = $("#app"); if (app) app.focus({ preventScroll: true });
+  });
+
+  data = loadData();
+  if (!data.settings) data.settings = {};
+  if (!data.articles) data.articles = [];
+  render();
+})();
+</script>
+</body>
+</html>
